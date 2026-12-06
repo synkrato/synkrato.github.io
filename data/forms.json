@@ -1,0 +1,143 @@
+{
+ "source": "assets/build-forms.json",
+ "registry_checked": "2026-12-06",
+ "forms": [
+  {
+   "id": "static",
+   "name": "纯静态 HTML · 无框架",
+   "family": "static",
+   "main_dep": null,
+   "ver": "无需运行时",
+   "version_choices": [],
+   "files": 0
+  },
+  {
+   "id": "react",
+   "name": "React + Vite",
+   "family": "framework",
+   "main_dep": "react",
+   "ver": "react 19.3.1 · vite 8.4.1",
+   "version_choices": [
+    "19.3.1",
+    "19.3.0",
+    "19.2.9",
+    "19.2.8",
+    "19.2.7",
+    "19.2.6"
+   ],
+   "files": 0
+  },
+  {
+   "id": "vue",
+   "name": "Vue 3 + Vite",
+   "family": "framework",
+   "main_dep": "vue",
+   "ver": "vue 3.5.47 · vite 8.4.1",
+   "version_choices": [
+    "3.5.47",
+    "3.5.46",
+    "3.5.45",
+    "3.5.44",
+    "3.5.43",
+    "3.5.42"
+   ],
+   "files": 0
+  },
+  {
+   "id": "svelte",
+   "name": "Svelte 5 + Vite",
+   "family": "framework",
+   "main_dep": "svelte",
+   "ver": "svelte 5.60.2 · vite 8.4.1",
+   "version_choices": [
+    "5.60.2",
+    "5.60.1",
+    "5.60.0",
+    "5.59.2",
+    "5.59.1",
+    "5.59.0"
+   ],
+   "files": 0
+  },
+  {
+   "id": "combo-react",
+   "name": "React + TS + Tailwind + Router",
+   "family": "combo",
+   "main_dep": "react",
+   "ver": "react 19.3.1 · vite 8.4.1 · tailwindcss 4.3.5 · typescript 7.0.2",
+   "version_choices": [
+    "19.3.1",
+    "19.3.0",
+    "19.2.9",
+    "19.2.8",
+    "19.2.7",
+    "19.2.6"
+   ],
+   "files": 0
+  },
+  {
+   "id": "combo-vue",
+   "name": "Vue 3 + TS + Router",
+   "family": "combo",
+   "main_dep": "vue",
+   "ver": "vue 3.5.47 · vite 8.4.1 · typescript 7.0.2",
+   "version_choices": [
+    "3.5.47",
+    "3.5.46",
+    "3.5.45",
+    "3.5.44",
+    "3.5.43",
+    "3.5.42"
+   ],
+   "files": 0
+  },
+  {
+   "id": "astro",
+   "name": "Astro 7 · 静态优先",
+   "family": "ssg",
+   "main_dep": "astro",
+   "ver": "astro 7.4.14",
+   "version_choices": [
+    "7.4.14",
+    "7.4.13",
+    "7.4.12",
+    "7.4.11",
+    "7.4.10",
+    "7.4.9"
+   ],
+   "files": 0
+  },
+  {
+   "id": "next",
+   "name": "Next.js 16 · App Router",
+   "family": "ssg",
+   "main_dep": "next",
+   "ver": "next 16.5.0 · react 19.3.1",
+   "version_choices": [
+    "16.5.0",
+    "16.4.6",
+    "16.4.5",
+    "16.4.4",
+    "16.4.3",
+    "16.4.2"
+   ],
+   "files": 0
+  },
+  {
+   "id": "nuxt",
+   "name": "Nuxt 4 · Vue 全栈",
+   "family": "ssg",
+   "main_dep": "nuxt",
+   "ver": "nuxt 4.7.1 · vue 3.5.47",
+   "version_choices": [
+    "4.7.1",
+    "4.7.0",
+    "4.6.4",
+    "4.6.3",
+    "4.6.2",
+    "4.6.1"
+   ],
+   "files": 0
+  }
+ ]
+}
