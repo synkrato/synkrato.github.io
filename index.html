@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真·构建控制台 · Synkrato</title><style>
+:root{
+  --adm-bg:#ffffff;--adm-sidebar:#fafbfc;--adm-panel:#ffffff;--adm-panel-2:#f4f6f8;
+  --adm-border:#e6e9ed;--adm-border-soft:#eef0f3;--adm-text:#1a1d21;--adm-text-2:#5c6570;--adm-text-3:#9aa3ad;
+  --adm-accent:#3b7fa8;--adm-accent-soft:#e9f2f7;--radius:6px;
+  --c1:#e35d5b;--c2:#4a9e7a;--c3:#3291ff;--c4:#d4a017;
+  --ease:cubic-bezier(.32,.72,0,1);--t:200ms;
+  --font-display:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--adm-panel-2);color:var(--adm-text);font-family:var(--font-display);font-size:14px;line-height:1.6}
+.wrap{max-width:1220px;margin:0 auto;padding:28px 24px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.top .mark{width:38px;height:38px;display:grid;place-items:center;border-radius:var(--radius);background:var(--adm-accent);color:#fff}
+.top .mark svg{width:22px;height:22px}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--adm-text-3);font-size:12px;margin:2px 0 20px}
+.mode{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:var(--radius);
+  font-size:11px;font-weight:600;border:1px solid var(--adm-border);background:var(--adm-panel);color:var(--adm-text-2);margin-left:auto}
+.mode svg{width:13px;height:13px}
+.mode.live{color:var(--c2);border-color:var(--c2)}
+.mode.demo{color:var(--c4);border-color:var(--c4)}
+.banner{border:1px solid var(--adm-border);border-left:4px solid var(--c4);background:var(--adm-panel);
+  border-radius:var(--radius);padding:11px 14px;font-size:12px;color:var(--adm-text-2);margin-bottom:18px}
+.banner.live{border-left-color:var(--c2)}
+.grid{display:grid;grid-template-columns:355px minmax(0,1fr);gap:18px;align-items:start}
+.card{border:1px solid var(--adm-border);border-radius:var(--radius);background:var(--adm-panel);padding:18px}
+.card h2{font-size:14px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:16px;height:16px;color:var(--adm-accent)}
+.lab{display:block;font-size:11px;color:var(--adm-text-3);margin:12px 0 5px}
+select,input{width:100%;padding:9px 10px;border:1px solid var(--adm-border);border-radius:var(--radius);
+  background:var(--adm-panel);color:var(--adm-text);font-size:13px;font-family:inherit}
+select:focus,input:focus{outline:none;border-color:var(--adm-accent);box-shadow:0 0 0 3px var(--adm-accent-soft)}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px}
+.opts label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--adm-text-2);cursor:pointer}
+.opts input{width:auto;accent-color:var(--adm-accent)}
+.run{width:100%;margin-top:16px;padding:11px 14px;border:0;border-radius:var(--radius);background:var(--adm-accent);
+  color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+.run svg{width:16px;height:16px}
+.run:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(59,127,168,.28)}
+.run:disabled{opacity:.55;cursor:not-allowed}
+.note{font-size:11px;color:var(--adm-text-3);margin-top:10px;line-height:1.7}
+.right{display:flex;flex-direction:column;gap:18px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{border:1px solid var(--adm-border);border-radius:var(--radius);background:var(--adm-panel);padding:13px 14px;
+  transition:transform var(--t) var(--ease),box-shadow var(--t) var(--ease),border-color var(--t) var(--ease)}
+.stat:hover{transform:translateY(-4px);border-color:var(--adm-accent);box-shadow:0 8px 24px var(--adm-border)}
+.stat .k{font-size:11px;color:var(--adm-text-3)}
+.stat .v{font-size:24px;font-weight:600;margin-top:3px;color:var(--adm-text)}
+.step-list{list-style:none;margin:0;padding:0}
+.step{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--adm-border-soft);font-size:12px}
+.step:last-child{border-bottom:0}
+.step .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:var(--adm-text-3)}
+.step.ok .dot{background:var(--c2)}
+.step.fail .dot{background:var(--c1)}
+.step.run .dot{background:var(--c3)}
+.step .n{font-weight:600;color:var(--adm-text);min-width:110px}
+.step .m{color:var(--adm-text-3);font-size:11px}
+.log{background:#1a1d21;color:#d7dee7;border-radius:var(--radius);padding:14px;font-family:var(--font-mono);
+  font-size:11px;line-height:1.7;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:120px}
+.log .t{color:#7f8b99}
+.dist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dist .f{font-family:var(--font-mono);font-size:11px;padding:4px 8px;border:1px solid var(--adm-border);
+  border-radius:var(--radius);background:var(--adm-panel-2);color:var(--adm-text-2)}
+.empty{color:var(--adm-text-3);font-size:12px;padding:10px 0}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.run:hover,.stat:hover{transform:none;box-shadow:none}}
+</style></head>
+<body><div class="wrap">
+  <div class="top">
+    <div class="mark"><!-- lucide-static v1.88.0 / ISC / cpu.svg -->
+<svg
+  class="lucide lucide-cpu"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 20v2" />
+  <path d="M12 2v2" />
+  <path d="M17 20v2" />
+  <path d="M17 2v2" />
+  <path d="M2 12h2" />
+  <path d="M2 17h2" />
+  <path d="M2 7h2" />
+  <path d="M20 12h2" />
+  <path d="M20 17h2" />
+  <path d="M20 7h2" />
+  <path d="M7 20v2" />
+  <path d="M7 2v2" />
+  <rect x="4" y="4" width="16" height="16" rx="2" />
+  <rect x="8" y="8" width="8" height="8" rx="1" />
+</svg></div>
+    <div><h1>真·构建控制台</h1><div class="sub">选框架 → 真安装 → 真构建 → 出产物　·　后端骨架 Synkrato 编排器</div></div>
+    <div class="mode demo" id="mode"><!-- lucide-static v1.88.0 / ISC / clock.svg -->
+<svg
+  class="lucide lucide-clock"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6l4 2" />
+</svg>检测模式…</div>
+  </div>
+  <div class="banner" id="banner">正在检测运行环境…</div>
+  <div class="grid">
+    <div class="card">
+      <h2><!-- lucide-static v1.88.0 / ISC / settings.svg -->
+<svg
+  class="lucide lucide-settings"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" />
+</svg>构建参数</h2>
+      <label class="lab" for="form">框架 / 形态（白名单 9 项）</label>
+      <select id="form"></select>
+      <label class="lab" for="version">版本（npm registry 实测，拒绝臆造）</label>
+      <select id="version"></select>
+      <div class="opts">
+        <label><input type="checkbox" id="install" checked> 真装依赖</label>
+        <label><input type="checkbox" id="build" checked> 真跑构建</label>
+      </div>
+      <button class="run" id="runBtn"><!-- lucide-static v1.88.0 / ISC / play.svg -->
+<svg
+  class="lucide lucide-play"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</svg>加载中…</button>
+      <div class="note">主依赖 <b id="dep">—</b> · 骨架文件 <b id="files">—</b> 个。命令白名单：npm install / npm run &lt;已登记脚本&gt;；shell=false、目录沙箱、全过程审计。</div>
+    </div>
+    <div class="right">
+      <div class="stat-row">
+        <div class="stat"><div class="k">形态</div><div class="v" id="s-form" style="font-size:14px">—</div></div>
+        <div class="stat"><div class="k">版本</div><div class="v" id="s-ver" style="font-size:14px">—</div></div>
+        <div class="stat"><div class="k">步骤</div><div class="v" id="s-steps">0</div></div>
+        <div class="stat"><div class="k">产物大小</div><div class="v" id="s-dist">—</div></div>
+      </div>
+      <div class="card">
+        <h2><!-- lucide-static v1.88.0 / ISC / activity.svg -->
+<svg
+  class="lucide lucide-activity"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+</svg>执行状态 <span id="status" style="font-size:11px;font-weight:400;margin-left:auto;color:var(--adm-text-3)">待命</span></h2>
+        <ul class="step-list" id="steps"><li class="empty">尚无步骤</li></ul>
+      </div>
+      <div class="card">
+        <h2><!-- lucide-static v1.88.0 / ISC / terminal.svg -->
+<svg
+  class="lucide lucide-terminal"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg>真实日志（stdout / stderr 原样）</h2>
+        <div class="log" id="log">等待构建…</div>
+        <div class="dist" id="dist"></div>
+      </div>
+    </div>
+  </div>
+</div><script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var formsData=null, isLive=false, poll=null, replay=false;
+  var stepBox=$('#steps'), logBox=$('#log'), distBox=$('#dist');
+  var badge=$('#mode'), banner=$('#banner');
+
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function setMode(live){
+    isLive=live;
+    badge.className='mode '+(live?'live':'demo');
+    badge.innerHTML=(live?'<!-- lucide-static v1.88.0 / ISC / zap.svg -->\n<svg\n  class="lucide lucide-zap"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />\n</svg>':'<!-- lucide-static v1.88.0 / ISC / clock.svg -->\n<svg\n  class="lucide lucide-clock"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <circle cx="12" cy="12" r="10" />\n  <path d="M12 6v6l4 2" />\n</svg>')+(live?'本地真跑':'静态回放');
+    banner.className='banner'+(live?' live':'');
+    banner.textContent=live
+      ? '本地模式：点「开始构建」会调用本机真执行器（白名单命令、shell=false、沙箱目录、全程审计）。产物落在 jobs/<任务号>/out。'
+      : '在线/文件模式：当前为真实归档证据回放（react@19.3.1 + vite@8.4.1，本机实测 244,737 字节产物）。要真跑请在本机启动 server.py 后从 http://127.0.0.1:8787/ 打开。';
+    $('#runBtn').textContent=live?'开始构建（真跑）':'回放真实构建记录';
+  }
+  function loadForms(){
+    if(isLive){
+      fetch('/api/forms').then(function(r){return r.json()}).then(function(d){fillForms(d.forms)}).catch(function(){fillForms([
+ {
+  "id": "static",
+  "name": "纯静态 HTML · 无框架",
+  "family": "static",
+  "main_dep": null,
+  "ver": "无需运行时",
+  "version_choices": [],
+  "files": 0
+ },
+ {
+  "id": "react",
+  "name": "React + Vite",
+  "family": "framework",
+  "main_dep": "react",
+  "ver": "react 19.3.1 · vite 8.4.1",
+  "version_choices": [
+   "19.3.1",
+   "19.3.0",
+   "19.2.9",
+   "19.2.8",
+   "19.2.7",
+   "19.2.6"
+  ],
+  "files": 0
+ },
+ {
+  "id": "vue",
+  "name": "Vue 3 + Vite",
+  "family": "framework",
+  "main_dep": "vue",
+  "ver": "vue 3.5.47 · vite 8.4.1",
+  "version_choices": [
+   "3.5.47",
+   "3.5.46",
+   "3.5.45",
+   "3.5.44",
+   "3.5.43",
+   "3.5.42"
+  ],
+  "files": 0
+ },
+ {
+  "id": "svelte",
+  "name": "Svelte 5 + Vite",
+  "family": "framework",
+  "main_dep": "svelte",
+  "ver": "svelte 5.60.2 · vite 8.4.1",
+  "version_choices": [
+   "5.60.2",
+   "5.60.1",
+   "5.60.0",
+   "5.59.2",
+   "5.59.1",
+   "5.59.0"
+  ],
+  "files": 0
+ },
+ {
+  "id": "combo-react",
+  "name": "React + TS + Tailwind + Router",
+  "family": "combo",
+  "main_dep": "react",
+  "ver": "react 19.3.1 · vite 8.4.1 · tailwindcss 4.3.5 · typescript 7.0.2",
+  "version_choices": [
+   "19.3.1",
+   "19.3.0",
+   "19.2.9",
+   "19.2.8",
+   "19.2.7",
+   "19.2.6"
+  ],
+  "files": 0
+ },
+ {
+  "id": "combo-vue",
+  "name": "Vue 3 + TS + Router",
+  "family": "combo",
+  "main_dep": "vue",
+  "ver": "vue 3.5.47 · vite 8.4.1 · typescript 7.0.2",
+  "version_choices": [
+   "3.5.47",
+   "3.5.46",
+   "3.5.45",
+   "3.5.44",
+   "3.5.43",
+   "3.5.42"
+  ],
+  "files": 0
+ },
+ {
+  "id": "astro",
+  "name": "Astro 7 · 静态优先",
+  "family": "ssg",
+  "main_dep": "astro",
+  "ver": "astro 7.4.14",
+  "version_choices": [
+   "7.4.14",
+   "7.4.13",
+   "7.4.12",
+   "7.4.11",
+   "7.4.10",
+   "7.4.9"
+  ],
+  "files": 0
+ },
+ {
+  "id": "next",
+  "name": "Next.js 16 · App Router",
+  "family": "ssg",
+  "main_dep": "next",
+  "ver": "next 16.5.0 · react 19.3.1",
+  "version_choices": [
+   "16.5.0",
+   "16.4.6",
+   "16.4.5",
+   "16.4.4",
+   "16.4.3",
+   "16.4.2"
+  ],
+  "files": 0
+ },
+ {
+  "id": "nuxt",
+  "name": "Nuxt 4 · Vue 全栈",
+  "family": "ssg",
+  "main_dep": "nuxt",
+  "ver": "nuxt 4.7.1 · vue 3.5.47",
+  "version_choices": [
+   "4.7.1",
+   "4.7.0",
+   "4.6.4",
+   "4.6.3",
+   "4.6.2",
+   "4.6.1"
+  ],
+  "files": 0
+ }
+])});
+    } else fillForms([
+ {
+  "id": "static",
+  "name": "纯静态 HTML · 无框架",
+  "family": "static",
+  "main_dep": null,
+  "ver": "无需运行时",
+  "version_choices": [],
+  "files": 0
+ },
+ {
+  "id": "react",
+  "name": "React + Vite",
+  "family": "framework",
+  "main_dep": "react",
+  "ver": "react 19.3.1 · vite 8.4.1",
+  "version_choices": [
+   "19.3.1",
+   "19.3.0",
+   "19.2.9",
+   "19.2.8",
+   "19.2.7",
+   "19.2.6"
+  ],
+  "files": 0
+ },
+ {
+  "id": "vue",
+  "name": "Vue 3 + Vite",
+  "family": "framework",
+  "main_dep": "vue",
+  "ver": "vue 3.5.47 · vite 8.4.1",
+  "version_choices": [
+   "3.5.47",
+   "3.5.46",
+   "3.5.45",
+   "3.5.44",
+   "3.5.43",
+   "3.5.42"
+  ],
+  "files": 0
+ },
+ {
+  "id": "svelte",
+  "name": "Svelte 5 + Vite",
+  "family": "framework",
+  "main_dep": "svelte",
+  "ver": "svelte 5.60.2 · vite 8.4.1",
+  "version_choices": [
+   "5.60.2",
+   "5.60.1",
+   "5.60.0",
+   "5.59.2",
+   "5.59.1",
+   "5.59.0"
+  ],
+  "files": 0
+ },
+ {
+  "id": "combo-react",
+  "name": "React + TS + Tailwind + Router",
+  "family": "combo",
+  "main_dep": "react",
+  "ver": "react 19.3.1 · vite 8.4.1 · tailwindcss 4.3.5 · typescript 7.0.2",
+  "version_choices": [
+   "19.3.1",
+   "19.3.0",
+   "19.2.9",
+   "19.2.8",
+   "19.2.7",
+   "19.2.6"
+  ],
+  "files": 0
+ },
+ {
+  "id": "combo-vue",
+  "name": "Vue 3 + TS + Router",
+  "family": "combo",
+  "main_dep": "vue",
+  "ver": "vue 3.5.47 · vite 8.4.1 · typescript 7.0.2",
+  "version_choices": [
+   "3.5.47",
+   "3.5.46",
+   "3.5.45",
+   "3.5.44",
+   "3.5.43",
+   "3.5.42"
+  ],
+  "files": 0
+ },
+ {
+  "id": "astro",
+  "name": "Astro 7 · 静态优先",
+  "family": "ssg",
+  "main_dep": "astro",
+  "ver": "astro 7.4.14",
+  "version_choices": [
+   "7.4.14",
+   "7.4.13",
+   "7.4.12",
+   "7.4.11",
+   "7.4.10",
+   "7.4.9"
+  ],
+  "files": 0
+ },
+ {
+  "id": "next",
+  "name": "Next.js 16 · App Router",
+  "family": "ssg",
+  "main_dep": "next",
+  "ver": "next 16.5.0 · react 19.3.1",
+  "version_choices": [
+   "16.5.0",
+   "16.4.6",
+   "16.4.5",
+   "16.4.4",
+   "16.4.3",
+   "16.4.2"
+  ],
+  "files": 0
+ },
+ {
+  "id": "nuxt",
+  "name": "Nuxt 4 · Vue 全栈",
+  "family": "ssg",
+  "main_dep": "nuxt",
+  "ver": "nuxt 4.7.1 · vue 3.5.47",
+  "version_choices": [
+   "4.7.1",
+   "4.7.0",
+   "4.6.4",
+   "4.6.3",
+   "4.6.2",
+   "4.6.1"
+  ],
+  "files": 0
+ }
+]);
+  }
+  function fillForms(list){
+    formsData={};
+    var sel=$('#form'); sel.innerHTML='';
+    list.forEach(function(f){ formsData[f.id]=f;
+      var o=document.createElement('option'); o.value=f.id; o.textContent=f.name; sel.appendChild(o); });
+    if(formsData.react) sel.value='react';  // 默认 react（与归档真跑证据一致）
+    fillVersions();
+  }
+  function fillVersions(){
+    var f=formsData&&formsData[$('#form').value]; if(!f) return;
+    var sel=$('#version'); sel.innerHTML='';
+    var vs=f.version_choices||[];
+    if(!vs.length){ var o=document.createElement('option'); o.value=''; o.textContent='无需运行时'; sel.appendChild(o); sel.disabled=true; }
+    else { sel.disabled=false; vs.forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)}) }
+    $('#dep').textContent=f.main_dep||'—';
+    $('#files').textContent=f.files||'—';
+  }
+  function stats(o){
+    $('#s-form').textContent=o.form||'—';
+    $('#s-ver').textContent=o.version||'—';
+    $('#s-steps').textContent=(o.steps||[]).length;
+    $('#s-dist').textContent=o.dist_size?Math.round(o.dist_size/1024)+'K':'—';
+  }
+  function renderSteps(steps){
+    if(!steps||!steps.length){stepBox.innerHTML='<div class="empty">尚无步骤</div>';return}
+    stepBox.innerHTML=steps.map(function(s){
+      var k=s.ok?'ok':(s.exit!==undefined?'fail':'run');
+      var m=s.secs!==undefined?('exit '+s.exit+' · '+s.secs+'s'):'';
+      return '<li class="step '+k+'"><i class="dot"></i><span class="n">'+esc(s.name)+'</span><span class="m">'+esc(m)+'</span></li>';
+    }).join('');
+  }
+  function renderLog(steps){
+    if(!steps||!steps.length){logBox.textContent='等待构建…';return}
+    logBox.innerHTML=steps.map(function(s){
+      var out=(s.stdout||'')+(s.stderr?('\n'+s.stderr):'');
+      return '<span class="t">$ '+esc(s.cmd||s.name)+'</span>\n'+esc(out||'（无输出）');
+    }).join('\n\n');
+    logBox.scrollTop=logBox.scrollHeight;
+  }
+  function renderDist(files){
+    distBox.innerHTML=(files&&files.length)?files.map(function(f){return '<span class="f">'+esc(f)+'</span>'}).join(''):'<span class="empty">无产物</span>';
+  }
+  function showEvidence(ev){
+    steps=ev.steps||[]; renderSteps(steps); renderLog(steps); renderDist(ev.dist||[]);
+    stats({form:ev.probe||'react + vite',version:ev.node||'',steps:steps,dist_size:ev.dist_size});
+    $('#status').textContent=ev.ok?'回放完成 · 构建成功（真实归档）':'证据显示未成功';
+    $('#status').style.color=ev.ok?'var(--c2)':'var(--c1)';
+  }
+  function replayLocal(){
+    fetch('data/real-evidence.json').then(function(r){
+      if(!r.ok) throw new Error('evidence not found');
+      return r.json();
+    }).then(showEvidence)
+      .catch(function(){showEvidence({
+ "probe": "react@19.3.1 + vite@8.4.1",
+ "node": "v22.23.4",
+ "npm": "10.9.9",
+ "steps": [
+  {
+   "name": "生成骨架",
+   "ok": true,
+   "files": [
+    "index.html",
+    "package.json",
+    "src/App.jsx",
+    "src/StatCard.jsx",
+    "src/main.jsx",
+    "src/tokens.css",
+    "vite.config.js"
+   ]
+  },
+  {
+   "name": "npm install",
+   "cmd": "/Users/m/.workbuddy/binaries/node/versions/22.23.4-6/bin/npm install --no-audit --no-fund",
+   "exit": 0,
+   "secs": 37.7,
+   "stdout": "\nadded 19 packages in 38s\n",
+   "stderr": "npm notice\nnpm notice New major version of npm available! 10.9.9 -> 12.2.3\nnpm notice Changelog: https∶//github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n",
+   "ok": true
+  },
+  {
+   "name": "npm run build",
+   "cmd": "/Users/m/.workbuddy/binaries/node/versions/22.23.4-6/bin/npm run build",
+   "exit": 0,
+   "secs": 0.95,
+   "stdout": "\n> synkrato-react@0.1.0 build\n> vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 17 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.28 kB │ gzip:  0.22 kB\ndist/assets/index-DAT7TiCX.css   24.57 kB │ gzip:  5.16 kB\ndist/assets/index-DdK7zsoT.js   219.87 kB │ gzip: 69.00 kB\n\n✓ built in 224ms\n",
+   "stderr": "",
+   "ok": true
+  }
+ ],
+ "ok": true,
+ "dist": [
+  "assets/index-DAT7TiCX.css",
+  "assets/index-DdK7zsoT.js",
+  "index.html"
+ ],
+ "dist_size": 244737,
+ "node_modules_count": 22
+})});  // file:// / 无路由时用内嵌同款真证据
+  }
+  function pollJob(jid){
+    clearInterval(poll);
+    poll=setInterval(function(){
+      fetch('/api/job/'+jid).then(function(r){return r.json()}).then(function(d){
+        renderSteps(d.steps); renderLog(d.steps);
+        $('#status').textContent=d.status==='running'?'构建中…':(d.ok?'构建成功':'未完成');
+        $('#status').style.color=d.status==='running'?'var(--c3)':(d.ok?'var(--c2)':'var(--c1)');
+        stats({form:d.form,version:d.version,steps:d.steps,dist_size:d.dist_size});
+        if(d.dist) renderDist(d.dist);
+        if(d.status!=='running'){clearInterval(poll);$('#runBtn').disabled=false;$('#runBtn').textContent='开始构建（真跑）';
+          if(d.error){logBox.textContent+='\n\n错误：'+d.error;}}
+      }).catch(function(){clearInterval(poll);$('#runBtn').disabled=false});
+    },1200);
+  }
+  $('#form').addEventListener('change',fillVersions);
+  $('#runBtn').addEventListener('click',function(){
+    if(!isLive){replayLocal();return}
+    var btn=$('#runBtn'); btn.disabled=true; btn.textContent='构建中…';
+    stepBox.innerHTML='<div class="empty">任务已提交，正在启动真执行器…</div>';
+    logBox.textContent='等待构建…'; distBox.innerHTML='';
+    fetch('/api/build',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({form:$('#form').value,version:$('#version').value,
+        install:$('#install').checked,build:$('#build').checked,dry_run:false})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.error){btn.disabled=false;btn.textContent='开始构建（真跑）';$('#status').textContent=d.error;return}
+        $('#status').textContent='任务 '+d.job+' 已提交';
+        pollJob(d.job);
+      }).catch(function(e){btn.disabled=false;btn.textContent='开始构建（真跑）';$('#status').textContent='请求失败：'+e});
+  });
+
+  fetch('/api/ping').then(function(r){return r.json()}).then(function(d){setMode(d.mode==='live')}).catch(function(){setMode(false)});
+  loadForms(); replayLocal();
+})();
+</script></body></html>
